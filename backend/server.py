@@ -78,6 +78,28 @@ class SlotUpdate(BaseModel):
     status: str
 
 
+class SlotCreate(BaseModel):
+    label: str
+    zone: str
+    floor: str = "L1"
+    category: str = "Standard"
+    distance_m: int = 100
+
+
+class ZoneCreate(BaseModel):
+    name: str
+    short_name: str
+    levels: int = 1
+    total_slots: int = 20
+
+
+class AdminLogin(BaseModel):
+    passcode: str
+
+
+ADMIN_PASSCODE = os.environ.get("ADMIN_PASSCODE", "PARK-ADMIN")
+
+
 ZONES = [
     {"id": "north", "name": "North Garage", "short_name": "North", "levels": 3, "total_slots": 60},
     {"id": "east", "name": "East Wing", "short_name": "East", "levels": 2, "total_slots": 42},
@@ -261,13 +283,17 @@ async def get_admin_stats():
     await expire_overdue_bookings()
     slots = await db.slots.find({}, {"_id": 0}).to_list(1000)
     bookings = await db.bookings.find({}, {"_id": 0}).to_list(1000)
+    zone_docs = await db.zones.find({}, {"_id": 0}).to_list(1000)
     return {
         "total_slots": len(slots),
         "available_slots": len([slot for slot in slots if slot["status"] == "available"]),
+        "occupied_slots": len([slot for slot in slots if slot["status"] == "occupied"]),
+        "booked_slots": len([slot for slot in slots if slot["status"] == "reserved"]),
+        "soon_slots": len([slot for slot in slots if slot["status"] == "soon"]),
         "active_reservations": len([booking for booking in bookings if booking["status"] == "active"]),
         "completed_bookings": len([booking for booking in bookings if booking["status"] == "arrived"]),
         "expired_bookings": len([booking for booking in bookings if booking["status"] == "expired"]),
-        "zones": ZONES,
+        "zones": zone_docs or ZONES,
         "recent_bookings": bookings[-5:][::-1],
     }
 
@@ -281,6 +307,66 @@ async def update_slot(slot_id: str, input: SlotUpdate):
     if not updated:
         raise HTTPException(status_code=404, detail="Parking slot not found")
     return Slot(**updated)
+
+
+@api_router.post("/admin/login")
+async def admin_login(input: AdminLogin):
+    if input.passcode.strip().upper() != ADMIN_PASSCODE.upper():
+        raise HTTPException(status_code=401, detail="Invalid admin passcode")
+    return {"authorized": True, "role": "admin"}
+
+
+@api_router.get("/admin/reservations", response_model=List[Booking])
+async def get_all_reservations():
+    await seed_data()
+    await expire_overdue_bookings()
+    rows = await db.bookings.find({}, {"_id": 0}).sort("booked_at", -1).to_list(1000)
+    return [Booking(**row) for row in rows]
+
+
+@api_router.get("/admin/zones")
+async def get_zones():
+    await seed_data()
+    rows = await db.zones.find({}, {"_id": 0}).to_list(1000)
+    return rows or ZONES
+
+
+@api_router.post("/admin/zones")
+async def create_zone(input: ZoneCreate):
+    zone = {
+        "id": str(uuid.uuid4())[:8],
+        "name": input.name,
+        "short_name": input.short_name,
+        "levels": input.levels,
+        "total_slots": input.total_slots,
+    }
+    await db.zones.insert_one(zone.copy())
+    return zone
+
+
+@api_router.post("/admin/slots", response_model=Slot)
+async def create_slot(input: SlotCreate):
+    slot = {
+        "id": str(uuid.uuid4())[:8],
+        "label": input.label,
+        "zone": input.zone,
+        "floor": input.floor,
+        "status": "available",
+        "category": input.category,
+        "distance_m": input.distance_m,
+        "coordinates": {"x": 0, "y": 0},
+        "updated_at": iso_now(),
+    }
+    await db.slots.insert_one(slot.copy())
+    return Slot(**slot)
+
+
+@api_router.delete("/admin/slots/{slot_id}")
+async def delete_slot(slot_id: str):
+    result = await db.slots.delete_one({"id": slot_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Parking slot not found")
+    return {"message": "Slot removed"}
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):

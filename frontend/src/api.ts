@@ -1,5 +1,5 @@
 import Constants from "expo-constants";
-import { AdminStats, Booking, Dashboard, Slot, SlotStatus } from "./types";
+import { AdminStats, Booking, Dashboard, Slot, SlotStatus, Zone } from "./types";
 
 const configuredUrl = Constants.expoConfig?.extra?.backendUrl ?? process.env.EXPO_PUBLIC_BACKEND_URL ?? process.env.EXPO_BACKEND_URL;
 const API_BASE = `${configuredUrl ?? ""}/api`;
@@ -24,4 +24,10 @@ export const parkingApi = {
   cancel: (id: string) => request<{ message: string }>(`/bookings/${id}`, { method: "DELETE" }),
   adminStats: () => request<AdminStats>("/admin/stats"),
   updateSlot: (id: string, status: SlotStatus) => request<Slot>(`/admin/slots/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  adminLogin: (passcode: string) => request<{ authorized: boolean; role: string }>("/admin/login", { method: "POST", body: JSON.stringify({ passcode }) }),
+  reservations: () => request<Booking[]>("/admin/reservations"),
+  zones: () => request<Zone[]>("/admin/zones"),
+  createZone: (body: object) => request<Zone>("/admin/zones", { method: "POST", body: JSON.stringify(body) }),
+  createSlot: (body: object) => request<Slot>("/admin/slots", { method: "POST", body: JSON.stringify(body) }),
+  deleteSlot: (id: string) => request<{ message: string }>(`/admin/slots/${id}`, { method: "DELETE" }),
 };

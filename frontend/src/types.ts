@@ -39,12 +39,17 @@ export type Dashboard = {
   zones: { id: string; name: string; short_name: string; levels: number; total_slots: number }[];
 };
 
+export type Zone = { id: string; name: string; short_name: string; levels: number; total_slots: number };
+
 export type AdminStats = {
   total_slots: number;
   available_slots: number;
+  occupied_slots: number;
+  booked_slots: number;
+  soon_slots: number;
   active_reservations: number;
   completed_bookings: number;
   expired_bookings: number;
-  zones: Dashboard["zones"];
+  zones: Zone[];
   recent_bookings: Booking[];
 };

@@ -1,63 +1,37 @@
-# ParkPulse Smart Parking Management App
+# ParkPulse — Smart Parking Management App
 
-## Problem statement
-Create a modern Smart Parking Management App for colleges and offices. Users can view live parking availability, book a slot, see red/green/yellow status, receive automatic cancellation if they do not arrive on time, enter vehicle and user details, view history, and navigate to the nearest available slot. The app includes priority slots for visitors, faculty/staff, disabled users, and EVs, plus dashboard, booking, live map, profile/security, and admin experiences.
+## Original Problem Statement
+Modern Smart Parking Management App for colleges/offices. Users view real-time availability, book slots, see red/green/yellow status, get auto-cancellation if late, enter vehicle/user details, view history, navigate to nearest slot. Priority slots for visitors, faculty/staff, disabled, EVs. Clean dashboard, booking screen, live map, profile/security, and admin panel. Professional blue-and-white UI.
 
 ## Architecture
-- Expo SDK 54 mobile frontend with Expo Router, React Native components, safe-area support, MaterialCommunityIcons, and Reanimated entrance motion.
-- FastAPI backend on port 8001 with `/api` routes for dashboard, slots, simulation, bookings, check-in, cancellation, and admin management.
-- MongoDB persistence using `MONGO_URL` and `DB_NAME` from backend environment configuration.
-- Frontend API base uses `Constants.expoConfig.extra.backendUrl`, then `EXPO_PUBLIC_BACKEND_URL`, with `EXPO_BACKEND_URL` compatibility fallback.
-- No sign-in in the MVP; profile and admin console are accessible through the demo user flow.
+- Frontend: Expo SDK 54 (React Native), expo-router file-based routing
+  - `app/index.tsx` — user app (Home, Map, Bookings, History, Profile tabs)
+  - `app/admin.tsx` — SEPARATE gated Admin Dashboard route (passcode `PARK-ADMIN`)
+  - `src/api.ts`, `src/types.ts`
+- Backend: FastAPI + Motor (async), all routes prefixed `/api`
+- DB: MongoDB (slots, bookings, zones)
 
-## User personas
-- Campus commuter: wants a nearby space quickly and needs clear arrival deadlines.
-- Faculty/staff member: needs priority-aware parking and fast repeat booking.
-- Visitor or accessibility/EV user: needs to identify suitable priority spaces.
-- Parking operations admin: needs availability controls, reservations, and usage visibility.
+## User Personas
+- Student/Faculty/Visitor/EV driver — finds & books a nearby slot, checks in, views history.
+- Campus admin/operator — manages zones/slots, monitors occupancy, views all reservations.
 
-## Core requirements (static)
-- Five primary areas: Dashboard, Map, Bookings, History, Profile.
-- Live red/green/yellow availability states with zone and priority-category filtering.
-- Slot reservation with user, vehicle, access type, and arrival deadline.
-- Automatic expiry handling for overdue active reservations.
-- Check-in, cancellation, history, and nearest-slot context.
-- Admin console with usage statistics and slot status controls.
-- Professional blue-and-white mobile UI, touch-friendly controls, and accessible text hierarchy.
+## Core Requirements (static)
+- Real-time availability with status colors (available/soon/reserved/occupied)
+- Booking with vehicle + user details and auto-expiry deadline
+- Priority categories: Standard, Faculty, EV, Accessible, Visitor
+- Live parking map, history, profile
+- Separate admin dashboard for authorized admins only (demo passcode gate)
 
-## Implemented
+## Implemented (grows over time)
+- 2026-08: MVP — user Dashboard, Live Map, Booking sheet, History, Profile; backend dashboard/slots/bookings lifecycle; blue-and-white UI (DONE)
+- 2026-08: Separated Admin Dashboard into gated `/admin` route (passcode PARK-ADMIN). Overview stats (total/available/occupied/booked + active/checked-in/expired), Slots management (add/delete/update status), Reservations list, Zones management (add/list). Regular user navigation untouched. Backend: /admin/login, /admin/reservations, /admin/zones (GET/POST), /admin/slots (POST/DELETE), enhanced /admin/stats. Verified via testing_agent (10/10 backend, full frontend) (DONE)
 
-### 2026-08-12
-- Built the FastAPI + MongoDB parking data layer with seeded zones and 28 persistent slots.
-- Added dashboard metrics, slot filtering, status simulation, booking creation, check-in, cancellation, automatic overdue expiry, admin stats, and admin slot updates.
-- Built the Expo dashboard with occupancy hero, live counts, active booking preview, nearest open spots, and five-tab navigation.
-- Added live parking map with red/green/yellow slot grid, zone filters, priority category filters, simulated status update control, and reserve-from-green-slot flow.
-- Added booking sheet with prefilled demo details, access type, arrival deadlines, keyboard-aware layout, expiry warning, and confirmation.
-- Added active bookings, check-in, cancellation, history, profile/security demo state, and admin operations console.
-- Fixed dashboard View all navigation, backend URL compatibility, Mongo response handling, and booking deadline visibility while keyboard is open.
-- Verified with backend lifecycle checks, preview screenshots, lint, and the Expo testing agent.
+## Prioritized Backlog
+- P1: Connect live sensor data to slot status updates
+- P1: Wire "nearest available slot" navigation (native map directions)
+- P2: Push reminders before booking deadline
+- P2: Silence RN shadow* deprecation (web-only) / migrate to boxShadow
 
-## Prioritized backlog
-
-### P0 — next core tasks
-- Add a real sensor or gate integration when hardware data becomes available.
-- Add authenticated role separation before production use of the admin console.
-- Add push notifications for booking confirmation, arrival reminders, and expiry.
-
-### P1 — important improvements
-- Add an interactive route handoff to native maps for nearest-slot navigation.
-- Persist user vehicle profiles and support multiple saved vehicles.
-- Add richer admin analytics by zone, time period, and priority category.
-- Add reservation search and filtering for operations staff.
-
-### P2 — polish and expansion
-- Add campus-specific maps and accessible walking directions.
-- Add recurring reservations for faculty/staff.
-- Add permit validation and EV charger occupancy details.
-- Add exportable admin reports.
-
-## Next task list
-1. Replace demo mode with authenticated user/admin roles.
-2. Connect live sensor data to slot status updates.
-3. Add notification delivery and native map navigation.
-4. Expand admin analytics and campus configuration.
+## Next Tasks
+- Live sensor simulation feed
+- Navigation to nearest slot
