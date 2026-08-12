@@ -103,9 +103,7 @@ The enhanced version explores additional functionality beyond the original colle
 - JavaScript
 - React Native / Expo
 - Emergent
-- GitHub
-
-
+  
 ## Screenshots
 
 ### Home
