@@ -1,0 +1,55 @@
+{
+  "app_name": "ParkPulse Smart Parking Management",
+  "app_type": "mobile_web_app",
+  "theme": "light",
+  "typography": {
+    "headings": "Outfit, sans-serif",
+    "body": "Plus Jakarta Sans, sans-serif",
+    "mono": "JetBrains Mono, monospace"
+  },
+  "colors": {
+    "primary": "#0066FF",
+    "primary_hover": "#0052CC",
+    "accent_green": "#10B981",
+    "accent_yellow": "#F59E0B",
+    "accent_red": "#EF4444",
+    "background": "#F8FAFC",
+    "surface": "#FFFFFF",
+    "border": "#E2E8F0",
+    "text_main": "#0F172A",
+    "text_muted": "#64748B"
+  },
+  "image_urls": [
+    {
+      "category": "hero_garage",
+      "description": "Modern smart parking garage interior with lights",
+      "url": "https://images.unsplash.com/photo-1622836270623-0a8072ed6eec?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBwYXJraW5nJTIwZ2FyYWdlJTIwZWxlY3RyaWMlMjB2ZWhpY2xlfGVufDB8fHx8MTc4MjU0NDI5NHww&ixlib=rb-4.1.0&q=85"
+    },
+    {
+      "category": "parking_gate",
+      "description": "Automatic barrier gate for parking entry/exit",
+      "url": "https://images.unsplash.com/photo-1573477236351-8726ea419a62?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTF8MHwxfHNlYXJjaHwyfHxwYXJraW5nJTIwZ2FyYWdlJTIwYmFycmllciUyMGdhdGV8ZW58MHx8fHwxNzg2NTMwNDEwfDA&ixlib=rb-4.1.0&q=85"
+    },
+    {
+      "category": "architecture",
+      "description": "Clean concrete building structure",
+      "url": "https://images.unsplash.com/photo-1619335680796-54f13b88c6ba?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBwYXJraW5nJTIwZ2FyYWdlJTIwZWxlY3RyaWMlMjB2ZWhpY2xlfGVufDB8fHx8MTc4MjU0NDI5NHww&ixlib=rb-4.1.0&q=85"
+    }
+  ],
+  "key_features": [
+    "Dashboard with occupancy summary and quick booking",
+    "Live parking map with red/green/yellow slot status",
+    "Priority slot categories for visitors, faculty/staff, disabled users, and EVs",
+    "Booking flow with slot selection, user and vehicle details, arrival deadline, automatic expiry simulation",
+    "Automatic simulated status changes and arrival timers",
+    "Parking history and digital receipts",
+    "Nearest-slot navigation guide",
+    "Demo user flow with instant role switching",
+    "Admin panel with slot/zone/reservation/user management and usage statistics"
+  ],
+  "accessibility_and_testing": {
+    "all_interactive_elements_have_testid": true,
+    "contrast_compliance": "WCAG AA minimum",
+    "keyboard_navigation": "Fully supported"
+  }
+}

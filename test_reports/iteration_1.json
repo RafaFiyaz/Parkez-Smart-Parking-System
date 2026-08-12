@@ -1,0 +1,20 @@
+{
+  "summary": "Public API regression and mobile Expo preview testing completed. Core dashboard, tabs, map filters/selection, booking, check-in, and admin navigation passed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [{"screen": "Booking sheet", "issues": ["On a 375x667 viewport, the deadline controls are below the keyboard after editing inputs; users must dismiss the keyboard to reach them. Retest on native keyboard behavior."]}],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_parking_regression.py", "/app/test_reports/pytest/iteration_current.xml"],
+  "action_items": ["Wire the dashboard View all button (testID view-bookings-button) to navigate to the Bookings tab; it currently has an empty onPress handler.", "Align frontend environment variable usage with the required EXPO_BACKEND_URL contract, or rename/document the existing EXPO_PUBLIC_BACKEND_URL configuration consistently."],
+  "critical_code_review_comments": ["Core API lifecycle and UI integration are functional.", "Dashboard view-bookings-button is rendered but does nothing.", "The app uses EXPO_PUBLIC_BACKEND_URL in api.ts while the stated deployment contract references EXPO_BACKEND_URL; current preview works because EXPO_PUBLIC_BACKEND_URL is present."],
+  "updated_files": ["/app/backend/tests/test_parking_regression.py", "/app/test_reports/iteration_1.json"],
+  "success_rate": {"backend": "100% (3/3)", "frontend": "100% for executed flows"},
+  "seed_data_creation": "Created one TEST_Regression booking and one TEST UI booking; both were checked in and the regression booking was cancelled. Test-created records may remain as arrived history.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Preview https://spotbook-7.preview.emergentagent.com passed mobile navigation, booking, check-in, and admin opening. Booking deadline controls required keyboard dismissal on mobile web.",
+  "rca_of_issue": "The dashboard View all action is explicitly onPress={() => {}} in HomeScreen, so it cannot navigate despite presenting as an actionable link. The booking-sheet viewport issue is caused by the focused TextInput keyboard reducing available viewport; the deadline controls are inside the scroll view but not automatically brought into view while the keyboard remains open."
+}
